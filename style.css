@@ -1,0 +1,395 @@
+/* ==========================================================================
+   1. GLOBAL RESET & BASE LAYOUT RULES
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.download-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: #0056b3;
+    color: #ffffff;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.download-btn:hover {
+    background-color: #003d82;
+}
+
+body {
+    /* Fixed raw GitHub URL so the background image renders properly */
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-color: #f0f2f5;
+    color: #333;
+    line-height: 1.6;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 40px 20px;
+}
+
+.view-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 15px;
+    transition: background-color 0.2s ease;
+}
+
+.view-btn:hover {
+    background-color: #0056b3;
+}
+
+/* ==========================================================================
+   2. HEADER & TOGGLE BUTTON CONTROLS
+   ========================================================================== */
+.main-header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px 20px 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.main-header h1 {
+    font-size: 2.2rem;
+    color: #1a1a1a;
+    margin-bottom: 5px;
+}
+
+.subtitle-text {
+    font-style: italic;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.view-toggle-container {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.toggle-btn {
+    padding: 10px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid #007bff;
+    background-color: transparent;
+    color: #007bff;
+    border-radius: 25px;
+    transition: all 0.25s ease;
+}
+
+.toggle-btn.active, .toggle-btn:hover {
+    background-color: #007bff;
+    color: white;
+}
+
+.download-link-wrapper {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    text-decoration: none;
+}
+
+.download-pdf-btn {
+    background: #f8f9fa;
+    border: 1px solid #dcdfe6;
+    padding: 8px 16px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #606266;
+    transition: all 0.2s ease;
+}
+
+.download-pdf-btn:hover {
+    background-color: #f5222d;
+    color: white;
+    border-color: #f5222d;
+}
+
+/* ==========================================================================
+   3. PROFILE HERO BLOCK LAYOUT
+   ========================================================================== */
+.profile-hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 24px;
+    margin-bottom: 24px;
+    margin-top: 20px;
+}
+
+.hero-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px;
+}
+
+#objective {
+    flex: 1.2;
+}
+
+#contact-info {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.bio-details {
+    flex: 1;
+}
+
+.bio-details h3 {
+    color: #007bff;
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+.bio-details ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.bio-details li {
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+}
+
+.bio-details a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.bio-details a:hover {
+    text-decoration: underline;
+}
+
+.bio-img-container {
+    flex-shrink: 0;
+}
+
+.profile-avatar-fallback {
+    width: 130px;
+    height: 140px;
+    background: #eaecf0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-weight: 600;
+    color: #718096;
+    border: 1px solid #cbd5e1;
+}
+
+/* ==========================================================================
+   4. THREE COLUMN DASHBOARD GRID SYSTEM & GLASS ARCHITECTURE
+   ========================================================================== */
+.cv-grid-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+    align-items: stretch;
+}
+
+.cv-grid-container > section,
+.cv-grid-container > div,
+.cv-grid-container > article {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px;
+    transition: transform 0.2s ease;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Glassmorphism Overrides */
+.main-header, 
+.hero-card, 
+.cv-grid-container > section,
+.cv-grid-container > div,
+.cv-grid-container > article,
+.message-form-container,
+.modal-content {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(10px) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06) !important;
+}
+
+.cv-grid-container h2 {
+    color: #1a1a1a;
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+    border-left: 4px solid #007bff;
+    padding-left: 10px;
+}
+
+.cv-grid-container p {
+    color: #4a5568;
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+}
+
+/* Unified Explore Button Design System */
+.explore-btn {
+    padding: 8px 18px;
+    font-size: 0.88rem;
+    color: #007bff;
+    background: #e6f2ff;
+    border: 1px solid #b3d7ff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-block;
+    align-self: flex-start;
+}
+
+.explore-btn:hover {
+    background: #007bff;
+    color: white;
+}
+
+/* ==========================================================================
+   5. UNIFIED POPUP MODAL ARCHITECTURE
+   ========================================================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
+
+.modal-content h2 {
+    color: #007bff;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+#close-modal-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+#close-modal-btn:hover {
+    background-color: #bd2130;
+}
+
+.modal-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.modal-data-table th, .modal-data-table td {
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    text-align: left;
+}
+
+.modal-data-table th {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+/* ==========================================================================
+   6. STATE MANIPULATION CLASSES (CRITICAL VISIBILITY MATRIX)
+   ========================================================================== */
+.hidden-layout-node {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* ==========================================================================
+   7. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 992px) {
+    .profile-hero-row {
+        flex-direction: column;
+    }
+    .cv-grid-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .cv-grid-container {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .download-link-wrapper {
+        position: static;
+        margin-top: 15px;
+    }
+}
+/* Auto-targets the parent container holding your CV cards regardless of its class name */
+:has(> #qualifications-section),
+:has(> #publications-section) {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+}
+
+@media (max-width: 992px) {
+    :has(> #qualifications-section),
+    :has(> #publications-section) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    :has(> #qualifications-section),
+    :has(> #publications-section) {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+html {
+    background: transparent !important;
+}
