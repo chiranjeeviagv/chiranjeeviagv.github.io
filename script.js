@@ -788,6 +788,23 @@ window.handleMessageSubmission = async function(event) {
         }
     }
 };
+function filterLectures(category) {
+  const cards = document.querySelectorAll('.lecture-card');
+  const buttons = document.querySelectorAll('.filter-btn');
+
+  // Update active button style
+  buttons.forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+
+  // Show/hide matching cards
+  cards.forEach(card => {
+    if (category === 'all' || card.getAttribute('data-category') === category) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
 
                 
 // ==========================================
