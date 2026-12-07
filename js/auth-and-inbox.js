@@ -1,6 +1,67 @@
-import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://gstatic.com";
-import { doc, collection, addDoc, deleteDoc, serverTimestamp } from "https://gstatic.com";
 import { auth, db } from "./firebase-config.js";
+import { 
+    signInWithPopup, 
+    GoogleAuthProvider, 
+    onAuthStateChanged, 
+    signOut 
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { 
+    doc, 
+    collection, 
+    addDoc, 
+    query, 
+    getDocs, 
+    orderBy, 
+    deleteDoc, 
+    serverTimestamp 
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+async function logVisitorSilently() {
+    if (sessionStorage.getItem('visit_logged')) return;
+
+    try {
+        const geoRes = await fetch('https://ipwho.is');
+        const geoData = await geoRes.json();
+
+        if (!geoData.success) return;
+
+        await addDoc(collection(db, "visitor_logs"), {
+            ip_address: geoData.ip,
+            city: geoData.city,
+            region: geoData.region,
+            country: geoData.country,
+            latitude: geoData.latitude,
+            longitude: geoData.longitude,
+            user_agent: navigator.userAgent,
+            timestamp: serverTimestamp()
+        });
+
+        sessionStorage.setItem('visit_logged', 'true');
+    } catch (err) {
+        console.error('Logging error:', err);
+    }
+}
+
+window.addEventListener('DOMContentLoaded', logVisitorSilently);
+
+let activeMatrixView = 'academic';
+
+// MOUNT SECURE EXECUTION HOOKS ONTO THE GLOBAL WINDOW LAYER
+window.loginWithGoogle = () => {
+    const provider = new GoogleAuthProvider();
+    signInWithPopup(auth, provider)
+        .then((result) => { 
+            console.log("Logged in successfully:", result.user.email);
+        })
+        .catch((error) => { 
+            console.error("Login failure event:", error);
+            alert("Login Failed: Please ensure popups are unblocked in your browser window settings.");
+        });
+};
+
+window.logoutUser = () => { 
+    signOut(auth).catch((error) => console.error("Signout Error block:", error));
+};
 
 const securedContactHTML = `
     <div class="bio-details" style="width: 100%; padding: 5px 0; font-family: sans-serif;">
@@ -27,99 +88,130 @@ const securedContactHTML = `
     </div>
 `;
 
-window.loginWithGoogle = () => {
-    const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider)
-        .then((result) => console.log("Logged in successfully:", result.user.email))
-        .catch((error) => {
-            console.error("Login failure event:", error);
-            alert("Login Failed: Please ensure popups are unblocked in your browser window settings.");
-        });
-};
-
-window.logoutUser = () => {
-    signOut(auth).catch((error) => console.error("Signout Error block:", error));
-};
-
-window.deleteRecruiterMessage = async function(id) {
-    if (confirm("Are you sure you want to permanently delete this recruiter message?")) {
-        try {
-            await deleteDoc(doc(db, "messages", id));
-            const card = document.getElementById(`msg-card-${id}`);
-            if (card) card.remove();
-            
-            const container = document.getElementById('inbox-messages-container');
-            if (container && container.children.length === 0) {
-                container.innerHTML = `<p style="color: #666; font-style: italic; margin: 0;">No messages received yet.</p>`;
-            }
-        } catch (error) {
-            alert("Could not remove record: " + error.message);
-        }
-    }
-};
-
-window.handleMessageSubmission = async function(event) {
-    event.preventDefault();
-    const nameInput = document.getElementById('recruiter-name');
-    const emailInput = document.getElementById('recruiter-email');
-    const messageInput = document.getElementById('recruiter-msg');
-    const submitBtn = event.target.querySelector('button[type="submit"]');
-    if (!nameInput || !emailInput || !messageInput) return;
-
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const message = messageInput.value.trim();
-
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = "Transmitting... ⏳";
-    }
+// LOAD RECRUITER MESSAGES FROM FIRESTORE
+window.loadRecruiterMessages = async function() {
+    const container = document.getElementById('inbox-messages-container');
+    if (!container) return;
 
     try {
-        await addDoc(collection(db, "messages"), {
-            name,
-            email,
-            message,
-            timestamp: serverTimestamp()
+        const q = query(collection(db, "messages"), orderBy("timestamp", "desc"));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+            container.innerHTML = `<p style="color: #666; font-style: italic; margin: 0;">No messages received yet.</p>`;
+            return;
+        }
+
+        let html = '';
+        querySnapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const dateStr = data.timestamp?.toDate ? data.timestamp.toDate().toLocaleString() : 'Recent';
+            html += `
+                <div id="msg-card-${docSnap.id}" style="background: white; padding: 10px; border-radius: 5px; border: 1px solid #e0e0e0; margin-bottom: 10px; position: relative;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong>${data.name || 'Anonymous'}</strong>
+                        <button onclick="window.deleteRecruiterMessage('${docSnap.id}')" style="background: #dc3545; color: white; border: none; border-radius: 3px; padding: 2px 6px; font-size: 0.75rem; cursor: pointer;">Delete</button>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #007bff;">${data.email || ''}</div>
+                    <div style="font-size: 0.75rem; color: #888; margin-bottom: 6px;">${dateStr}</div>
+                    <p style="margin: 0; font-size: 0.9rem; color: #333; white-space: pre-wrap;">${data.message || ''}</p>
+                </div>
+            `;
         });
+        container.innerHTML = html;
+    } catch (error) {
+        console.error("Error loading messages:", error);
+        container.innerHTML = `<p style="color: #dc3545; margin: 0;">Unable to load messages: ${error.message}</p>`;
+    }
+};
 
-        alert("📨 Message sent successfully! It has been securely logged in the administrator inbox stream.");
-        event.target.reset();
-
-        if (auth.currentUser && window.loadRecruiterMessages) {
+// AUTH STATE SUBSCRIPTION ENGINE
+onAuthStateChanged(auth, async (user) => {
+    const authGate = document.getElementById('auth-gate');
+    const secureContact = document.getElementById('secure-contact-container');
+    
+    if (user) {
+        if (authGate) authGate.style.display = 'none';
+        if (secureContact) {
+            secureContact.innerHTML = securedContactHTML;
+            secureContact.style.display = 'block';
             window.loadRecruiterMessages();
         }
-    } catch (error) {
-        console.error("Database submission write crash error:", error);
-        alert("Transmission Failed: " + error.message);
-    } finally {
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerText = "Send Secure Message";
+    } else {
+        if (secureContact) {
+            secureContact.style.display = 'none';
+            secureContact.innerHTML = '';
+        }
+        if (authGate) authGate.style.display = 'block';
+    }
+    
+    window.switchView(activeMatrixView);
+});
+
+// MATRIX VIEW SWITCHER ENGINE
+window.switchView = function(viewType) {
+    activeMatrixView = viewType;
+    const elementsMap = {
+        'qualifications-section': ['academic', 'professional'],
+        'publications-section': ['academic', 'professional'],
+        'experience-section': ['academic', 'professional'],
+        'expertise-section': ['academic', 'professional'],
+        'projects-section': ['professional'],
+        'skills-section': ['professional'],
+        'certifications-section': ['professional'],
+        'languages-section': ['professional'],
+        'references-section': ['academic', 'professional'],
+        'conferences-section': ['academic'],
+        'fdp-section': ['academic']
+    };
+    const user = auth.currentUser;
+    Object.keys(elementsMap).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            const isSecureNode = ['references-section', 'skills-section', 'languages-section'].includes(id);
+            if (isSecureNode && !user) {
+                el.classList.add('hidden-layout-node');
+                return;
+            }
+            if (elementsMap[id].includes(viewType)) {
+                el.classList.remove('hidden-layout-node');
+            } else {
+                el.classList.add('hidden-layout-node');
+            }
+        }
+    });
+
+    const btnAcademic = document.getElementById('btn-academic');
+    const btnProfessional = document.getElementById('btn-professional');
+    if (btnAcademic && btnProfessional) {
+        if (viewType === 'academic') {
+            btnAcademic.classList.add('active');
+            btnProfessional.classList.remove('active');
+        } else {
+            btnProfessional.classList.add('active');
+            btnAcademic.classList.remove('active');
+        }
+    }
+
+    const connWidget = document.getElementById('connection-widget-wrapper');
+    const connPanel = document.getElementById('connection-details-panel');
+    if (connWidget) {
+        if (viewType === 'professional') {
+            connWidget.style.display = 'block';
+        } else {
+            connWidget.style.display = 'none';
+            if (connPanel) connPanel.style.display = 'none';
         }
     }
 };
 
-export function initAuthListener(getActiveView) {
-    onAuthStateChanged(auth, async (user) => {
-        const authGate = document.getElementById('auth-gate');
-        const secureContact = document.getElementById('secure-contact-container');
-        
-        if (user) {
-            if (authGate) authGate.style.display = 'none';
-            if (secureContact) {
-                secureContact.innerHTML = securedContactHTML;
-                secureContact.style.display = 'block';
-                if (window.loadRecruiterMessages) window.loadRecruiterMessages();
-            }
-        } else {
-            if (secureContact) {
-                secureContact.style.display = 'none';
-                secureContact.innerHTML = '';
-            }
-            if (authGate) authGate.style.display = 'block';
-        }
-        
-        if (window.switchView) window.switchView(getActiveView());
-    });
-}
+window.toggleConnectionAnalytics = function() {
+    const panel = document.getElementById('connection-details-panel');
+    if (!panel) return;
+    panel.style.display = (panel.style.display === 'none' || panel.style.display === '') ? 'block' : 'none';
+};
+
+window.openHTMLModal = function(title, innerHTMLContent) {
+    let existingModal = document.getElementById('global-cv-modal-context');
+    if (existingModal) existingModal.remove();
+
