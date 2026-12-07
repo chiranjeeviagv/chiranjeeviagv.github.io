@@ -325,31 +325,36 @@
 
   window.addEventListener('DOMContentLoaded', loadNetworkDetails);
 </script>
-    <section id="lectures" class="lectures-section">
-  <h2>Lectures & Course Materials</h2>
+<section id="lectures" class="lectures-section">
+  <h2>Lectures &amp; Course Materials</h2>
   
   <!-- Optional Filter Buttons -->
   <div class="filter-buttons">
-    <button class="filter-btn active" onclick="filterLectures('all')">All</button>
-    <button class="filter-btn" onclick="filterLectures('unit1')">Unit 1</button>
-    <button class="filter-btn" onclick="filterLectures('unit2')">Unit 2</button>
+    <button type="button" class="filter-btn active" onclick="filterLectures('all')">All</button>
+    <button type="button" class="filter-btn" onclick="filterLectures('unit1')">Unit 1</button>
+    <button type="button" class="filter-btn" onclick="filterLectures('unit2')">Unit 2</button>
   </div>
 
   <div class="lecture-grid">
     <!-- Lecture Card 1 -->
     <div class="lecture-card" data-category="unit1">
-      <h3>Lecture 1: Spectrum -Communication Systems</h3>
+      <h3>Lecture 1: Spectrum - Communication Systems</h3>
       <p>Overview of Frequency Classification in communication systems</p>
       
       <!-- YouTube Video Embed -->
       <div class="video-container">
-        <iframe src="https://youtube/w0a19nE9mLI" allowfullscreen></iframe>
+        <iframe 
+          src="https://youtu.be/w0a19nE9mLI" 
+          title="Lecture 1: Spectrum - Communication Systems"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
       </div>
 
       <!-- Resource Links -->
       <div class="resource-links">
-        <a href="https://drive.google.com/drive/u/0/folders/1b8k7TSEoRPtYccfSPOdcYpF1g3b3kg1e" target="_blank" class="btn">📊 View PPT</a>
-        <a href="YOUR_GOOGLE_DRIVE_ASSIGNMENT_LINK" target="_blank" class="btn btn-outline">📝 Assignment 1</a>
+        <a href="href="https://drive.google.com/drive/u/0/folders/1b8k7TSEoRPtYccfSPOdcYpF1g3b3kg1e" target="_blank" class="btn">📊 View PPT" target="_blank" rel="noopener noreferrer" class="btn">📊 View PPT</a>
+        <a href="YOUR_GOOGLE_DRIVE_ASSIGNMENT_LINK" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📝 Assignment 1</a>
       </div>
     </div>
 
